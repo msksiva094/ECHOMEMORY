@@ -1,0 +1,6 @@
+{
+  "name": "ECHOMEMORY",
+  "description": "Enterprise Organizational Memory Platform — Your Organization Never Forgets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

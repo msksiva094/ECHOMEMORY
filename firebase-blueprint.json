@@ -1,0 +1,371 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and workspace preferences isolated to the owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "jobTitle": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 120 },
+        "activeOrgId": { "type": "string", "maxLength": 128 },
+        "orgIds": { "type": "array", "description": "Bounded list of organization IDs (max 25)." },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "defaultModel": { "type": "string", "enum": ["gemini-4-hydrogen", "gemini-3.1-flash-lite"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "orgIds", "theme", "defaultModel", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Top-level tenant boundary isolating all organizational memory, documents, decisions, and analytics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "industry": { "type": "string", "maxLength": 100 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "description", "industry", "ownerId", "createdAt", "updatedAt"]
+    },
+    "OrgMember": {
+      "title": "OrgMember",
+      "description": "Membership record with RBAC role inside an organization (PII-free directory record).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "manager", "member"] },
+        "department": { "type": "string", "maxLength": 120 },
+        "jobTitle": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "inviteCode": { "type": "string", "maxLength": 64 },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orgId", "displayName", "role", "department", "jobTitle", "status", "joinedAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Cryptographic single-use invitation code allowing verified users to join an organization with a pre-assigned role.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "manager", "member"] },
+        "label": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "revoked"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "acceptedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "orgId", "orgName", "role", "label", "status", "createdBy", "createdByName", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Organizational initiative grouping related memories, documents, and decisions.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["active", "planning", "on_hold", "completed", "archived"] },
+        "leadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leadName": { "type": "string", "maxLength": 120 },
+        "tags": { "type": "array", "description": "Up to 10 project tags." },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "code", "description", "status", "leadId", "leadName", "tags", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "Structured unit of organizational knowledge with importance scoring, semantic embedding, and relational links.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 25000 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tags": { "type": "array", "description": "Up to 10 string tags." },
+        "importance": { "type": "integer", "description": "Importance score from 1 to 5." },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "sourceType": { "type": "string", "enum": ["manual", "document", "decision", "meeting", "ai_extracted"] },
+        "sourceRef": { "type": "string", "maxLength": 240 },
+        "relatedMemoryIds": { "type": "array", "description": "Up to 15 related memory IDs." },
+        "relatedDocumentIds": { "type": "array", "description": "Up to 15 related document IDs." },
+        "relatedDecisionIds": { "type": "array", "description": "Up to 15 related decision IDs." },
+        "embedding": { "type": "array", "description": "Optional 256-dim semantic embedding vector." },
+        "version": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "content", "summary", "category", "tags", "importance", "projectId", "sourceType", "sourceRef", "relatedMemoryIds", "relatedDocumentIds", "relatedDecisionIds", "embedding", "version", "createdBy", "createdByName", "createdAt", "updatedAt"]
+    },
+    "MemoryVersion": {
+      "title": "MemoryVersion",
+      "description": "Immutable historical snapshot of a memory revision.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 25000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "importance": { "type": "integer" },
+        "changeNote": { "type": "string", "maxLength": 500 },
+        "editedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "editedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "memoryId", "version", "title", "content", "category", "importance", "changeNote", "editedBy", "editedByName", "createdAt"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Uploaded and indexed PDF, DOCX, or TXT organizational document with extracted text and semantic embedding.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "fileType": { "type": "string", "enum": ["pdf", "docx", "txt"] },
+        "fileSize": { "type": "integer" },
+        "category": { "type": "string", "maxLength": 80 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "tags": { "type": "array", "description": "Up to 10 tags." },
+        "status": { "type": "string", "enum": ["processing", "indexed", "error"] },
+        "extractedText": { "type": "string", "maxLength": 120000 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "chunkCount": { "type": "integer" },
+        "wordCount": { "type": "integer" },
+        "errorMessage": { "type": "string", "maxLength": 500 },
+        "embedding": { "type": "array", "description": "Optional 256-dim semantic embedding vector." },
+        "uploadedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "fileName", "fileType", "fileSize", "category", "projectId", "tags", "status", "extractedText", "summary", "chunkCount", "wordCount", "errorMessage", "embedding", "uploadedBy", "uploadedByName", "createdAt", "updatedAt"]
+    },
+    "Decision": {
+      "title": "Decision",
+      "description": "Tracked organizational decision with ownership, status lifecycle, rationale, and Gemini impact analysis.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "context": { "type": "string", "maxLength": 10000 },
+        "decision": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "rationale": { "type": "string", "maxLength": 10000 },
+        "consequences": { "type": "string", "maxLength": 5000 },
+        "status": { "type": "string", "enum": ["proposed", "under_review", "approved", "superseded", "rejected"] },
+        "impact": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "relatedDocumentIds": { "type": "array", "description": "Up to 15 related document IDs." },
+        "relatedMemoryIds": { "type": "array", "description": "Up to 15 related memory IDs." },
+        "aiAnalysis": { "type": "string", "maxLength": 10000 },
+        "tags": { "type": "array", "description": "Up to 10 tags." },
+        "embedding": { "type": "array", "description": "Optional 256-dim semantic embedding vector." },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "context", "decision", "rationale", "consequences", "status", "impact", "ownerId", "ownerName", "projectId", "relatedDocumentIds", "relatedMemoryIds", "aiAnalysis", "tags", "embedding", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DecisionHistory": {
+      "title": "DecisionHistory",
+      "description": "Immutable audit trail entry for a decision lifecycle change.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "decisionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 80 },
+        "previousStatus": { "type": "string", "maxLength": 40 },
+        "newStatus": { "type": "string", "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 1000 },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "decisionId", "action", "previousStatus", "newStatus", "note", "actorId", "actorName", "createdAt"]
+    },
+    "Conflict": {
+      "title": "Conflict",
+      "description": "Detected contradiction between two organizational knowledge sources with resolution tracking.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved", "dismissed"] },
+        "sourceAType": { "type": "string", "enum": ["memory", "document", "decision"] },
+        "sourceAId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceATitle": { "type": "string", "maxLength": 200 },
+        "statementA": { "type": "string", "maxLength": 2000 },
+        "sourceATimestamp": { "type": "string", "maxLength": 64 },
+        "sourceBType": { "type": "string", "enum": ["memory", "document", "decision"] },
+        "sourceBId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceBTitle": { "type": "string", "maxLength": 200 },
+        "statementB": { "type": "string", "maxLength": 2000 },
+        "sourceBTimestamp": { "type": "string", "maxLength": 64 },
+        "aiExplanation": { "type": "string", "maxLength": 3000 },
+        "resolutionNote": { "type": "string", "maxLength": 3000 },
+        "resolvedBy": { "type": "string", "maxLength": 128 },
+        "resolvedByName": { "type": "string", "maxLength": 120 },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "description", "severity", "status", "sourceAType", "sourceAId", "sourceATitle", "statementA", "sourceATimestamp", "sourceBType", "sourceBId", "sourceBTitle", "statementB", "sourceBTimestamp", "aiExplanation", "resolutionNote", "resolvedBy", "resolvedByName", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Persistent AI Assistant conversation owned by a user inside an organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "model": { "type": "string", "enum": ["gemini-4-hydrogen", "gemini-3.1-flash-lite"] },
+        "messageCount": { "type": "integer" },
+        "lastMessagePreview": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "userId", "title", "model", "messageCount", "lastMessagePreview", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual turn in an AI Assistant session with verified source citations.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 40000 },
+        "model": { "type": "string", "maxLength": 80 },
+        "citations": { "type": "array", "description": "Up to 20 structured citation references." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "sessionId", "userId", "role", "content", "model", "citations", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped notification inside an organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["conflict", "decision", "document", "memory", "member", "system"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "entityType": { "type": "string", "maxLength": 40 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "userId", "type", "title", "message", "entityType", "entityId", "read", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable organizational audit trail entry.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "enum": ["memory", "document", "decision", "conflict", "project", "member", "organization", "chat"] },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "entityTitle": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "actorId", "actorName", "action", "entityType", "entityId", "entityTitle", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and preferences."
+    },
+    "/inviteCodes/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "High-entropy organization invitation codes."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Organization tenant roots."
+    },
+    "/organizations/{orgId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/OrgMember" },
+      "description": "Active and suspended organization members and RBAC roles."
+    },
+    "/organizations/{orgId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Organization projects."
+    },
+    "/organizations/{orgId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "Organizational memories with embeddings and links."
+    },
+    "/organizations/{orgId}/memories/{memoryId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/MemoryVersion" },
+      "description": "Immutable memory revision snapshots."
+    },
+    "/organizations/{orgId}/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/DocumentRecord" },
+      "description": "Uploaded and extracted organizational documents."
+    },
+    "/organizations/{orgId}/decisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/Decision" },
+      "description": "Organizational decisions and AI analysis."
+    },
+    "/organizations/{orgId}/decisions/{decisionId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/DecisionHistory" },
+      "description": "Immutable decision status and audit history."
+    },
+    "/organizations/{orgId}/conflicts/{conflictId}": {
+      "schema": { "$ref": "#/entities/Conflict" },
+      "description": "Detected knowledge conflicts and resolutions."
+    },
+    "/organizations/{orgId}/chatSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Private per-user AI Assistant chat sessions inside an organization."
+    },
+    "/organizations/{orgId}/chatSessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to an AI Assistant chat session."
+    },
+    "/organizations/{orgId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications inside an organization."
+    },
+    "/organizations/{orgId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable organizational activity audit log."
+    }
+  }
+}
